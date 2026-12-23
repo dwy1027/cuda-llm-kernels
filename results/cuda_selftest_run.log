@@ -1,0 +1,2 @@
+no CUDA device
+cuda_selftest_exit=2

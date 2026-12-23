@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+data/
+*.part
+.DS_Store
+*.nsys-rep
+*.ncu-rep
+compile_commands.json
