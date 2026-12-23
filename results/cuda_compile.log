@@ -1,0 +1,10 @@
+mkdir -p build/cuda
+nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/device.cu -o build/cuda/device.o \
+	-gencode=arch=compute_70,code=sm_70
+nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/gemm.cu -o build/cuda/gemm.o \
+	-gencode=arch=compute_70,code=sm_70
+nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/ops.cu -o build/cuda/ops.o \
+	-gencode=arch=compute_70,code=sm_70
+nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/attention.cu -o build/cuda/attention.o \
+	-gencode=arch=compute_70,code=sm_70
+CUDA objects compiled (runtime still needs a GPU).

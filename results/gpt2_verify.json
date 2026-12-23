@@ -1,0 +1,24 @@
+{
+  "weights": "data/gpt2",
+  "input_ids": [
+    15496,
+    11,
+    314,
+    1101,
+    257,
+    3303,
+    2746,
+    11
+  ],
+  "shape": [
+    1,
+    8,
+    50257
+  ],
+  "max_abs_diff": 0.000152587890625,
+  "mean_abs_diff": 6.0513961216202006e-05,
+  "argmax_kernel": 407,
+  "argmax_reference": 407,
+  "argmax_match": true,
+  "pass": true
+}

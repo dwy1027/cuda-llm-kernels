@@ -1,0 +1,7 @@
+CUDA device not available. GPU numbers: not measured.
+On a machine with an NVIDIA GPU, CUDA toolkit, and a CUDA build of
+PyTorch, run:
+  make
+  python benchmarks/bench_cuda.py --out results/cuda_bench.csv
+  python benchmarks/plot_results.py
+wrote results/cuda_bench.csv
