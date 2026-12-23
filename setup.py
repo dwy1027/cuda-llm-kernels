@@ -1,12 +1,18 @@
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from setuptools import setup
 
 
 def _detect_cuda_home() -> str | None:
-    for cand in (os.environ.get("CUDA_HOME"), "/usr/local/cuda", "/usr"):
+    candidates = [os.environ.get("CUDA_HOME"), "/usr/local/cuda"]
+    local = Path("/usr/local")
+    if local.is_dir():
+        candidates.extend(sorted((str(p) for p in local.glob("cuda-*")), reverse=True))
+    candidates.append("/usr")
+    for cand in candidates:
         if not cand:
             continue
         nvcc = Path(cand) / "bin" / "nvcc"
@@ -26,6 +32,8 @@ from torch.utils.cpp_extension import CUDA_HOME, BuildExtension, CppExtension, C
 
 ROOT = Path(__file__).resolve().parent
 include_dirs = [str(ROOT / "include")]
+sys.path.insert(0, str(ROOT / "scripts"))
+from nvcc_gencode import resolve_flags  # noqa: E402
 
 cpu_sources = [
     "bindings/torch_ext.cpp",
@@ -44,6 +52,9 @@ cuda_sources = [
 force = os.environ.get("CLK_CUDA", "auto").lower()
 cuda_home = CUDA_HOME or _cuda_home
 torch_has_cuda = bool(torch.version.cuda) and torch.cuda._is_compiled()
+nvcc_ok = shutil.which("nvcc") is not None or (
+    cuda_home is not None and (Path(cuda_home) / "bin" / "nvcc").exists()
+)
 use_cuda = force == "1" or (
     force == "auto" and cuda_home is not None and torch_has_cuda
 )
@@ -53,8 +64,11 @@ if force == "1" and not torch_has_cuda:
         "This interpreter has torch.version.cuda="
         f"{torch.version.cuda!r}."
     )
+if force == "1" and not nvcc_ok:
+    raise SystemExit("CLK_CUDA=1 requires nvcc on PATH or CUDA_HOME/bin/nvcc.")
 
 if use_cuda:
+    nvcc_flags = ["-O3", "-std=c++20", "-lineinfo"] + resolve_flags()
     ext = CUDAExtension(
         name="cuda_llm_kernels._C",
         sources=cpu_sources + cuda_sources,
@@ -62,14 +76,7 @@ if use_cuda:
         define_macros=[("CLK_WITH_CUDA", "1")],
         extra_compile_args={
             "cxx": ["-O3", "-std=c++20"],
-            "nvcc": [
-                "-O3",
-                "-std=c++20",
-                "-lineinfo",
-                "-gencode=arch=compute_70,code=sm_70",
-                "-gencode=arch=compute_80,code=sm_80",
-                "-gencode=arch=compute_86,code=sm_86",
-            ],
+            "nvcc": nvcc_flags,
         },
     )
 else:

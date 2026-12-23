@@ -74,9 +74,9 @@ def write_not_measured(path: Path) -> None:
     print("CUDA device not available. GPU numbers: not measured.")
     print("On a machine with an NVIDIA GPU, CUDA toolkit, and a CUDA build of")
     print("PyTorch, run:")
-    print("  make")
-    print("  python benchmarks/bench_cuda.py --out results/cuda_bench.csv")
-    print("  python benchmarks/plot_results.py")
+    print("  CLK_CUDA=1 make")
+    print("  make bench-cuda")
+    print("  make plot")
     print(f"wrote {path}")
 
 

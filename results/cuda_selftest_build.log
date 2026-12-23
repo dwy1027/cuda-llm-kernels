@@ -1,14 +1,14 @@
 mkdir -p build/cuda
 nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/device.cu -o build/cuda/device.o \
-	-gencode=arch=compute_70,code=sm_70
+	-gencode=arch=compute_70,code=sm_70 -gencode=arch=compute_70,code=compute_70
 nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/gemm.cu -o build/cuda/gemm.o \
-	-gencode=arch=compute_70,code=sm_70
+	-gencode=arch=compute_70,code=sm_70 -gencode=arch=compute_70,code=compute_70
 nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/ops.cu -o build/cuda/ops.o \
-	-gencode=arch=compute_70,code=sm_70
+	-gencode=arch=compute_70,code=sm_70 -gencode=arch=compute_70,code=compute_70
 nvcc -O3 -std=c++17 -ccbin g++ -Iinclude -c src/cuda/attention.cu -o build/cuda/attention.o \
-	-gencode=arch=compute_70,code=sm_70
-CUDA objects compiled (runtime still needs a GPU).
+	-gencode=arch=compute_70,code=sm_70 -gencode=arch=compute_70,code=compute_70
+CUDA objects compiled for arch 70 (runtime still needs a GPU).
 nvcc -O3 -std=c++17 -ccbin g++ -Iinclude src/cuda/selftest.cu src/cpu/gemm.c src/cpu/ops.c src/cpu/half.c \
 	build/cuda/device.o build/cuda/gemm.o build/cuda/ops.o build/cuda/attention.o \
-	-o build/cuda_selftest -gencode=arch=compute_70,code=sm_70
-built build/cuda_selftest (run on a GPU host)
+	-o build/cuda_selftest -gencode=arch=compute_70,code=sm_70 -gencode=arch=compute_70,code=compute_70
+built build/cuda_selftest for arch 70 (run on a GPU host)

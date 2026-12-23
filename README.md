@@ -96,7 +96,75 @@ python benchmarks/bench_cuda.py --out results/cuda_bench.csv
 python benchmarks/plot_results.py
 ```
 
-`CLK_CUDA=0` forces a CPU-only extension even if `nvcc` is on `PATH`. `CLK_CUDA=1` forces a CUDA build.
+`CLK_CUDA=0` forces a CPU-only extension even if `nvcc` is on `PATH`. `CLK_CUDA=1` forces a CUDA build (requires a CUDA build of PyTorch and `nvcc`).
+
+CUDA device code is selected as follows:
+
+- `TORCH_CUDA_ARCH_LIST` if set (PyTorch style, for example `8.6` or `8.9+PTX`)
+- otherwise `CUDA_ARCH` (`make cuda-selftest CUDA_ARCH=89`)
+- otherwise `nvidia-smi --query-gpu=compute_cap` (`8.6` becomes `sm_86`)
+- otherwise `sm_70` SASS plus `compute_70` PTX, so a newer driver can JIT the kernels
+
+Each selected arch also embeds PTX. `make env` prints the resolved flags.
+
+## Testing on a Windows PC with an NVIDIA GPU (WSL2)
+
+Use the Windows NVIDIA driver only. Do not install a Linux GPU driver, `cuda-drivers`, or `nvidia-open` inside WSL.
+
+1. On Windows, install the current GeForce / RTX driver from https://www.nvidia.com/drivers/ and confirm the GPU appears in `nvidia-smi` (PowerShell).
+2. Install WSL2 Ubuntu (`wsl.exe --install`, then `wsl.exe --update`). Open the Ubuntu shell.
+3. Install the CUDA toolkit from NVIDIA's `wsl-ubuntu` repository. CUDA 13.2 matches the PyTorch `cu132` wheel recommended below. RTX 50-series (`sm_120`) needs CUDA 12.8 or newer; 13.2 covers RTX 30/40/50.
+
+```bash
+wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt-get update
+sudo apt-get -y install cuda-toolkit-13-2 python3-dev python3-pip g++
+export PATH=/usr/local/cuda-13.2/bin:/usr/lib/wsl/lib:$PATH
+export CUDA_HOME=/usr/local/cuda-13.2
+nvcc --version
+nvidia-smi
+```
+
+4. Install a CUDA build of PyTorch (not the `+cpu` wheel) and the Python dependencies:
+
+```bash
+python3 -m pip install --upgrade pip
+python3 -m pip install torch --index-url https://download.pytorch.org/whl/cu132
+python3 -m pip install numpy matplotlib pytest safetensors
+python3 -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+The version string should end in `+cu132`, `torch.version.cuda` should be `13.2`, and `cuda_available` should be `True`.
+
+5. Build and run from the repository root:
+
+```bash
+make env
+CLK_CUDA=1 make
+python3 -m pytest -q tests
+make cuda-selftest
+./build/cuda_selftest
+make download-gpt2
+make verify-gpt2
+make bench-cuda
+make plot
+```
+
+`make bench-cuda` writes `results/cuda_bench.csv` and `results/cuda_bench.log`. `make plot` writes `results/cuda_sgemm.png` (and `results/cpu_sgemm.png` if the CPU CSV is present). Optional: `make bench-cpu` refreshes the CPU CSV.
+
+To target a specific GPU arch: `make cuda-selftest CUDA_ARCH=89` (RTX 40) or `CUDA_ARCH=86` / `CUDA_ARCH=120`.
+
+6. Commit the measured files from WSL after the GPU run (do not commit `data/gpt2` weights):
+
+```bash
+git add results/cuda_bench.csv results/cuda_bench.log results/cuda_sgemm.png \
+        results/gpt2_verify.json results/gpt2_verify.log results/pytest.log
+git status
+git commit -m "Record GPU benchmark and GPT-2 verification results"
+git push
+```
+
 
 ## Results
 
@@ -151,15 +219,7 @@ make cuda-selftest
 
 `nvcc` produced the four kernel objects and linked `build/cuda_selftest`. Running the binary here printed `no CUDA device` and exited 2 (`results/cuda_selftest_run.log`).
 
-GPU benchmarks (`results/cuda_bench.csv`): every `median_ms` and `gflops` field is `not measured`. On a GPU host with a CUDA build of PyTorch:
-
-```bash
-make
-python -m pytest -q tests
-python benchmarks/bench_cuda.py --out results/cuda_bench.csv
-python benchmarks/plot_results.py
-./build/cuda_selftest
-```
+GPU benchmarks (`results/cuda_bench.csv`): every `median_ms` and `gflops` field is `not measured`. On a GPU host, follow **Testing on a Windows PC with an NVIDIA GPU (WSL2)** or the same `CLK_CUDA=1 make` / `make bench-cuda` / `make plot` sequence on native Linux.
 
 
 ## Limitations

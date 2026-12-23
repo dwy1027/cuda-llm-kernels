@@ -58,12 +58,17 @@ python3 scripts/verify_gpt2.py --weights data/gpt2 --out results/gpt2_verify.jso
 
 ## What the owner should run on a GPU machine
 
-Install a CUDA build of PyTorch and a matching CUDA toolkit, then:
+See the README section **Testing on a Windows PC with an NVIDIA GPU (WSL2)**. Summary:
 
 ```bash
-make
-python -m pytest -q tests
+# CUDA toolkit 13.2 + PyTorch 2.16.0 from the cu132 index
+CLK_CUDA=1 make
+python3 -m pytest -q tests
 make cuda-selftest && ./build/cuda_selftest
-python benchmarks/bench_cuda.py --out results/cuda_bench.csv
-python benchmarks/plot_results.py
+make download-gpt2
+make verify-gpt2
+make bench-cuda
+make plot
 ```
+
+Then commit `results/cuda_bench.csv`, `results/cuda_bench.log`, `results/cuda_sgemm.png`, and the GPT-2 / pytest logs. GPU numbers in this directory are still `not measured` until that run.
