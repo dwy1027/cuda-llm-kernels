@@ -76,7 +76,7 @@ python3 -m pip install -r requirements.txt
 
 make            # build the extension in-place
 make test       # pytest; CUDA tests skip if no GPU
-make bench      # CPU timings, CUDA bench (or "not measured"), plots
+make bench      # CPU timings, CUDA bench, plots
 make cuda-compile   # nvcc compile of the .cu files, no GPU needed
 ```
 
@@ -168,16 +168,16 @@ git push
 
 ## Results
 
-Every number in this section was produced by running the commands below on the machine that assembled the repository. Raw logs, CSVs, and plots are under `results/`. GPU kernel throughput was **not measured**: `nvidia-smi` is not installed and there is no CUDA device.
+Raw logs, CSVs, and plots are under `results/`. CPU numbers were measured on the host that assembled the repository. GPU numbers were measured on an RTX 4090 and committed in `results/cuda_bench.csv`, `results/cuda_bench.log`, `results/cuda_sgemm.png`, `results/gpt2_verify.json`, and `results/gpt2_verify.log`.
 
-Environment (see `results/env.log`):
+### CPU host (assembly environment)
+
+See `results/env.log`:
 
 - `nvidia-smi`: command not found
 - `nvcc`: CUDA compilation tools, release 12.0, V12.0.140
 - PyTorch 2.16.0+cpu, `torch.cuda.is_available() == False`
 - CPU: Intel Xeon, 4 cores
-
-Correctness:
 
 ```bash
 python3 -m pytest -q tests
@@ -185,41 +185,79 @@ python3 -m pytest -q tests
 
 Result (`results/pytest.log`): `10 passed, 1 skipped`. The skipped case is `test_cuda_kernels_match_cpu` (no CUDA device).
 
-GPT-2 small logits, kernel path vs PyTorch reference, prompt token ids `[15496, 11, 314, 1101, 257, 3303, 2746, 11]`:
-
-```bash
-python3 scripts/download_gpt2.py --out data/gpt2
-python3 scripts/verify_gpt2.py --weights data/gpt2 --out results/gpt2_verify.json
-```
-
-From `results/gpt2_verify.json`: `max_abs_diff = 0.000152587890625`, `mean_abs_diff = 6.0513961216202006e-05`, last-token argmax `407` on both paths, `pass: true`.
-
 CPU timings, median of 31 samples after 8 warmup runs, one thread (`results/cpu_bench.csv`, command `python3 benchmarks/bench_cpu.py --out results/cpu_bench.csv --warmup 8 --iters 31`):
 
 | op | size | clk_cpu (ms) | numpy (ms) | pytorch (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| SGEMM | 64 | 0.0330 | 0.0047 | 0.0050 |
-| SGEMM | 128 | 0.2570 | 0.0310 | 0.0245 |
-| SGEMM | 256 | 2.5576 | 0.0839 | 0.1965 |
-| softmax | 768 | 0.3912 | — | 0.0608 |
-| LayerNorm | 768 | 0.1845 | — | 0.0327 |
-| GELU | 768 | 2.3705 | — | 0.1943 |
-| FlashAttention (CPU tiled) | seq 64 | 2.6882 | — | — |
-| attention naive (CPU) | seq 64 | 2.7006 | — | — |
+| SGEMM | 64 | 0.03302400000393391 | 0.004650999926525401 | 0.005019000013817276 |
+| SGEMM | 128 | 0.2570189999460126 | 0.030988000048637332 | 0.024513999960618094 |
+| SGEMM | 256 | 2.557647999992696 | 0.08386499996504426 | 0.19650199999432516 |
+| softmax | 768 | 0.39124200009155174 | — | 0.060790000020460866 |
+| LayerNorm | 768 | 0.1844790000404828 | — | 0.0326630000699879 |
+| GELU | 768 | 2.370487000007415 | — | 0.19433099998877879 |
+| FlashAttention (CPU tiled) | seq 64 | 2.6882450000584868 | — | — |
+| attention naive (CPU) | seq 64 | 2.700614000104906 | — | — |
 
 Softmax / LayerNorm / GELU inputs are `[128, 768]`. Attention inputs are `[1, 12, 64, 64]`. The CPU SGEMM path is a scalar reference, so it is slower than NumPy/PyTorch; the table records that measurement.
 
-CUDA compile (no device required):
+On this CPU host, `make cuda-compile` and `make cuda-selftest` succeeded with nvcc 12.0. Running `./build/cuda_selftest` printed `no CUDA device` and exited 2 (`results/cuda_selftest_run.log`).
 
-```bash
-make cuda-compile
-make cuda-selftest
-./build/cuda_selftest
-```
+### RTX 4090 (WSL2)
 
-`nvcc` produced the four kernel objects and linked `build/cuda_selftest`. Running the binary here printed `no CUDA device` and exited 2 (`results/cuda_selftest_run.log`).
+Hardware/software: NVIDIA GeForce RTX 4090 (`sm_89`), WSL2 Ubuntu 24.04, CUDA 13.2 (`V13.2.86`), driver/KMD 610.62, PyTorch 2.16.0+cu132, Python 3.12.3.
 
-GPU benchmarks (`results/cuda_bench.csv`): every `median_ms` and `gflops` field is `not measured`. On a GPU host, follow **Testing on a Windows PC with an NVIDIA GPU (WSL2)** or the same `CLK_CUDA=1 make` / `make bench-cuda` / `make plot` sequence on native Linux.
+On that machine, `python3 -m pytest -q tests` reported `10 passed, 1 skipped`. The skip is `tests/test_cuda_skip.py` (the no-GPU placeholder). `test_cuda_kernels_match_cpu` ran and passed.
+
+`./build/cuda_selftest` on the RTX 4090:
+
+| check | max_abs | result |
+| --- | ---: | --- |
+| sgemm naive / coalesced / smem / regblock / vectorized | 6.67572e-06 | PASS |
+| softmax | 1.49012e-08 | PASS |
+| flash_attention | 4.47035e-07 | PASS |
+
+GPT-2 small logits vs PyTorch, prompt token ids `[15496, 11, 314, 1101, 257, 3303, 2746, 11]`, from `results/gpt2_verify.json`:
+
+- `max_abs_diff = 0.00020599365234375`
+- `mean_abs_diff = 6.55405965517275e-05`
+- last-token argmax `407` == `407`
+- `pass: true`
+
+GPU kernel medians from `results/cuda_bench.csv` (`make bench-cuda`). `gflops` in that file is `2*n^3 / time` as written by the benchmark script.
+
+SGEMM (`median_ms` / `gflops`):
+
+| n | naive | coalesced | smem | regblock | vectorized | cublas |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 256 | 0.063648 / 527.188 | 0.036672 / 914.988 | 0.042240 / 794.376 | 0.060416 / 555.390 | 0.051200 / 655.360 | 0.020480 / 1638.400 |
+| 512 | 0.257024 / 1044.398 | 0.085792 / 3128.910 | 0.071680 / 3744.914 | 0.089920 / 2985.270 | 0.072896 / 3682.444 | 0.014080 / 19065.018 |
+| 1024 | 1.817600 / 1181.494 | 0.464032 / 4627.878 | 0.366592 / 5857.967 | 0.173056 / 12409.183 | 0.142464 / 15073.869 | 0.046048 / 46635.763 |
+| 2048 | 12.929440 / 1328.740 | 3.120128 / 5506.143 | 2.510048 / 6844.439 | 0.756000 / 22724.695 | 0.610656 / 28133.464 | 0.312320 / 55007.267 |
+
+HGEMM (`median_ms` / `gflops`):
+
+| n | naive | smem | wmma | cublas |
+| ---: | --- | --- | --- | --- |
+| 256 | 0.040608 / 826.301 | 0.040288 / 832.864 | 0.033088 / 1014.097 | 0.017664 / 1899.594 |
+| 512 | 0.095232 / 2818.753 | 0.069920 / 3839.180 | 0.040096 / 6694.819 | 0.016768 / 16008.795 |
+| 1024 | 0.462560 / 4642.606 | 0.354304 / 6061.133 | 0.100352 / 21399.511 | 0.022528 / 95325.090 |
+| 2048 | 3.292160 / 5218.419 | 2.435744 / 7053.233 | 0.830176 / 20694.249 | 0.105120 / 163431.018 |
+
+Other GPU ops at the sizes recorded in the CSV (`median_ms`):
+
+| op | size | clk_cuda | pytorch |
+| --- | ---: | ---: | ---: |
+| softmax | 1024 | 0.029696 | 0.010624 |
+| layernorm | 1024 | 0.031744 | 0.017408 |
+| rmsnorm | 1024 | 0.028864 | 0.061152 |
+| gelu | 1024 | 0.027904 | 0.014400 |
+| silu | 1024 | 0.028672 | 0.015040 |
+| flash_attention | 256 | 1.058752 | — |
+| attention | 256 | 3.202976 | — |
+
+Derived throughput for the n=2048 SGEMM rows, using `2*n^3 / (median_ms * 1e-3)` and converting to TFLOP/s: naive 1.328740, vectorized 28.133464, cuBLAS 55.007267. These match the CSV `gflops` values divided by 1000.
+
+![CUDA SGEMM vs cuBLAS on RTX 4090](results/cuda_sgemm.png)
 
 
 ## Limitations
@@ -229,7 +267,7 @@ GPU benchmarks (`results/cuda_bench.csv`): every `median_ms` and `gflops` field 
 - WMMA HGEMM requires `M`, `N`, and `K` multiples of 16 and a GPU with compute capability `>= 7.0`. Other shapes use the shared-memory HGEMM kernel.
 - The GPT-2 path is a forward pass only: no KV cache, no sampling loop, no mixed-precision runtime.
 - Online softmax on GPU currently uses a serial scan in one thread per row for the running statistics, then a parallel write of the normalized values. The safe softmax kernel is the fully reduced version.
-- This environment has no NVIDIA GPU, so CUDA numerical checks and all GPU timings remain for the owner to run.
+- GPU timings in this README are from one RTX 4090 WSL2 run. Other GPUs will differ.
 
 ## Tech Stack
 
