@@ -1,55 +1,53 @@
 op,size,impl,median_ms,gflops,status
-sgemm,256,naive,not measured,not measured,not measured
-sgemm,256,coalesced,not measured,not measured,not measured
-sgemm,256,smem,not measured,not measured,not measured
-sgemm,256,regblock,not measured,not measured,not measured
-sgemm,256,vectorized,not measured,not measured,not measured
-sgemm,256,cublas,not measured,not measured,not measured
-hgemm,256,naive,not measured,not measured,not measured
-hgemm,256,smem,not measured,not measured,not measured
-hgemm,256,wmma,not measured,not measured,not measured
-hgemm,256,cublas,not measured,not measured,not measured
-sgemm,512,naive,not measured,not measured,not measured
-sgemm,512,coalesced,not measured,not measured,not measured
-sgemm,512,smem,not measured,not measured,not measured
-sgemm,512,regblock,not measured,not measured,not measured
-sgemm,512,vectorized,not measured,not measured,not measured
-sgemm,512,cublas,not measured,not measured,not measured
-hgemm,512,naive,not measured,not measured,not measured
-hgemm,512,smem,not measured,not measured,not measured
-hgemm,512,wmma,not measured,not measured,not measured
-hgemm,512,cublas,not measured,not measured,not measured
-sgemm,1024,naive,not measured,not measured,not measured
-sgemm,1024,coalesced,not measured,not measured,not measured
-sgemm,1024,smem,not measured,not measured,not measured
-sgemm,1024,regblock,not measured,not measured,not measured
-sgemm,1024,vectorized,not measured,not measured,not measured
-sgemm,1024,cublas,not measured,not measured,not measured
-hgemm,1024,naive,not measured,not measured,not measured
-hgemm,1024,smem,not measured,not measured,not measured
-hgemm,1024,wmma,not measured,not measured,not measured
-hgemm,1024,cublas,not measured,not measured,not measured
-sgemm,2048,naive,not measured,not measured,not measured
-sgemm,2048,coalesced,not measured,not measured,not measured
-sgemm,2048,smem,not measured,not measured,not measured
-sgemm,2048,regblock,not measured,not measured,not measured
-sgemm,2048,vectorized,not measured,not measured,not measured
-sgemm,2048,cublas,not measured,not measured,not measured
-hgemm,2048,naive,not measured,not measured,not measured
-hgemm,2048,smem,not measured,not measured,not measured
-hgemm,2048,wmma,not measured,not measured,not measured
-hgemm,2048,cublas,not measured,not measured,not measured
-softmax,1024,clk_cuda,not measured,not measured,not measured
-softmax,1024,pytorch,not measured,not measured,not measured
-layernorm,1024,clk_cuda,not measured,not measured,not measured
-layernorm,1024,pytorch,not measured,not measured,not measured
-rmsnorm,1024,clk_cuda,not measured,not measured,not measured
-rmsnorm,1024,pytorch,not measured,not measured,not measured
-gelu,1024,clk_cuda,not measured,not measured,not measured
-gelu,1024,pytorch,not measured,not measured,not measured
-silu,1024,clk_cuda,not measured,not measured,not measured
-silu,1024,pytorch,not measured,not measured,not measured
-flash_attention,1024,clk_cuda,not measured,not measured,not measured
-flash_attention,1024,pytorch,not measured,not measured,not measured
-attention,1024,clk_cuda,not measured,not measured,not measured
-attention,1024,pytorch,not measured,not measured,not measured
+sgemm,256,naive,0.063648,527.188,measured
+sgemm,256,coalesced,0.036672,914.988,measured
+sgemm,256,smem,0.042240,794.376,measured
+sgemm,256,regblock,0.060416,555.390,measured
+sgemm,256,vectorized,0.051200,655.360,measured
+sgemm,256,cublas,0.020480,1638.400,measured
+hgemm,256,naive,0.040608,826.301,measured
+hgemm,256,smem,0.040288,832.864,measured
+hgemm,256,wmma,0.033088,1014.097,measured
+hgemm,256,cublas,0.017664,1899.594,measured
+sgemm,512,naive,0.257024,1044.398,measured
+sgemm,512,coalesced,0.085792,3128.910,measured
+sgemm,512,smem,0.071680,3744.914,measured
+sgemm,512,regblock,0.089920,2985.270,measured
+sgemm,512,vectorized,0.072896,3682.444,measured
+sgemm,512,cublas,0.014080,19065.018,measured
+hgemm,512,naive,0.095232,2818.753,measured
+hgemm,512,smem,0.069920,3839.180,measured
+hgemm,512,wmma,0.040096,6694.819,measured
+hgemm,512,cublas,0.016768,16008.795,measured
+sgemm,1024,naive,1.817600,1181.494,measured
+sgemm,1024,coalesced,0.464032,4627.878,measured
+sgemm,1024,smem,0.366592,5857.967,measured
+sgemm,1024,regblock,0.173056,12409.183,measured
+sgemm,1024,vectorized,0.142464,15073.869,measured
+sgemm,1024,cublas,0.046048,46635.763,measured
+hgemm,1024,naive,0.462560,4642.606,measured
+hgemm,1024,smem,0.354304,6061.133,measured
+hgemm,1024,wmma,0.100352,21399.511,measured
+hgemm,1024,cublas,0.022528,95325.090,measured
+sgemm,2048,naive,12.929440,1328.740,measured
+sgemm,2048,coalesced,3.120128,5506.143,measured
+sgemm,2048,smem,2.510048,6844.439,measured
+sgemm,2048,regblock,0.756000,22724.695,measured
+sgemm,2048,vectorized,0.610656,28133.464,measured
+sgemm,2048,cublas,0.312320,55007.267,measured
+hgemm,2048,naive,3.292160,5218.419,measured
+hgemm,2048,smem,2.435744,7053.233,measured
+hgemm,2048,wmma,0.830176,20694.249,measured
+hgemm,2048,cublas,0.105120,163431.018,measured
+softmax,1024,clk_cuda,0.029696,,measured
+softmax,1024,pytorch,0.010624,,measured
+layernorm,1024,clk_cuda,0.031744,,measured
+layernorm,1024,pytorch,0.017408,,measured
+rmsnorm,1024,clk_cuda,0.028864,,measured
+rmsnorm,1024,pytorch,0.061152,,measured
+gelu,1024,clk_cuda,0.027904,,measured
+gelu,1024,pytorch,0.014400,,measured
+silu,1024,clk_cuda,0.028672,,measured
+silu,1024,pytorch,0.015040,,measured
+flash_attention,256,clk_cuda,1.058752,,measured
+attention,256,clk_cuda,3.202976,,measured

@@ -15,8 +15,8 @@
     8,
     50257
   ],
-  "max_abs_diff": 0.000152587890625,
-  "mean_abs_diff": 6.0513961216202006e-05,
+  "max_abs_diff": 0.00020599365234375,
+  "mean_abs_diff": 6.55405965517275e-05,
   "argmax_kernel": 407,
   "argmax_reference": 407,
   "argmax_match": true,

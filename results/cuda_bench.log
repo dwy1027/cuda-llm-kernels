@@ -1,7 +1,42 @@
-CUDA device not available. GPU numbers: not measured.
-On a machine with an NVIDIA GPU, CUDA toolkit, and a CUDA build of
-PyTorch, run:
-  CLK_CUDA=1 make
-  make bench-cuda
-  make plot
+sgemm n=256 naive        0.0636 ms
+sgemm n=256 coalesced    0.0367 ms
+sgemm n=256 smem         0.0422 ms
+sgemm n=256 regblock     0.0604 ms
+sgemm n=256 vectorized   0.0512 ms
+sgemm n=256 cublas       0.0205 ms
+hgemm n=256 naive        0.0406 ms
+hgemm n=256 smem         0.0403 ms
+hgemm n=256 wmma         0.0331 ms
+sgemm n=512 naive        0.2570 ms
+sgemm n=512 coalesced    0.0858 ms
+sgemm n=512 smem         0.0717 ms
+sgemm n=512 regblock     0.0899 ms
+sgemm n=512 vectorized   0.0729 ms
+sgemm n=512 cublas       0.0141 ms
+hgemm n=512 naive        0.0952 ms
+hgemm n=512 smem         0.0699 ms
+hgemm n=512 wmma         0.0401 ms
+sgemm n=1024 naive        1.8176 ms
+sgemm n=1024 coalesced    0.4640 ms
+sgemm n=1024 smem         0.3666 ms
+sgemm n=1024 regblock     0.1731 ms
+sgemm n=1024 vectorized   0.1425 ms
+sgemm n=1024 cublas       0.0460 ms
+hgemm n=1024 naive        0.4626 ms
+hgemm n=1024 smem         0.3543 ms
+hgemm n=1024 wmma         0.1004 ms
+sgemm n=2048 naive        12.9294 ms
+sgemm n=2048 coalesced    3.1201 ms
+sgemm n=2048 smem         2.5100 ms
+sgemm n=2048 regblock     0.7560 ms
+sgemm n=2048 vectorized   0.6107 ms
+sgemm n=2048 cublas       0.3123 ms
+hgemm n=2048 naive        3.2922 ms
+hgemm n=2048 smem         2.4357 ms
+hgemm n=2048 wmma         0.8302 ms
+softmax clk=0.0297 ms pytorch=0.0106 ms
+layernorm clk=0.0317 ms pytorch=0.0174 ms
+rmsnorm clk=0.0289 ms pytorch=0.0612 ms
+gelu clk=0.0279 ms pytorch=0.0144 ms
+silu clk=0.0287 ms pytorch=0.0150 ms
 wrote results/cuda_bench.csv
